@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0f1719);--card:light-dark(#fff,#1a2528);--ink:light-dark(#1b2426,#eceeed);--mut:light-dark(#5d686a,#9aa7a8);--line:light-dark(#e2dfd8,#2a383b);--band:light-dark(#1f3b40,#15282c);--sun:#f2b880;--acc:light-dark(#1f3b40,#f2b880);--btn:light-dark(#1f3b40,#f2b880);--bti:light-dark(#fff,#2a1a0a);--ok:light-dark(#1f8a5a,#6fd3a2);--bad:light-dark(#c8453a,#ff9a8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -41,8 +42,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fbar{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:10px;border-bottom:1px solid var(--line)}
 .fbar h2{font-size:28px;font-weight:800;margin:0 0 8px}
 .fl{display:flex;gap:6px;scrollbar-width:none;margin:0 -16px;padding:0 16px}.fl::-webkit-scrollbar{display:none}
-.fl button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:15px;min-height:40px}
-.fl button[aria-pressed=true]{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:500}
+.fl button,.set button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:15px;min-height:40px}
+.fl button[aria-pressed=true],.set button[aria-pressed=true]{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:500}
+.set{display:flex;flex-wrap:wrap;gap:6px}
+.bench{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:16px;padding:12px 16px;margin-top:10px;min-height:56px;text-align:left}
+.bench b{font-size:17px;font-weight:700}
+.bench span{font-size:14px;opacity:.85;text-align:right}
+.srow{display:flex;gap:10px;align-items:center;width:100%;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:6px;text-align:left;min-height:48px}
+.srow b{flex:1;font-weight:500;font-size:16px;line-height:1.25}
+.srow span{flex:0 0 74px;font-size:13px;opacity:.9;text-align:right}
+.srow i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:4px;overflow:hidden}
+.srow i u{display:block;height:100%;background:var(--sun)}
+.sub2{font-size:14px;opacity:.85;margin:10px 0 0}
 .hero{background:var(--band);color:#fff;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:22px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
 .top small{font-size:14px;opacity:.85}
@@ -72,7 +83,7 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
 .rn{flex:1}
 .rn b{display:block;font-weight:500;font-size:17px;line-height:1.25}
 .rn small{color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rl{flex:0 0 64px;text-align:right;font-size:13px;color:var(--mut)}
+.rl{flex:0 0 78px;text-align:right;font-size:13px;color:var(--mut)}
 .mb{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .mb i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .pe{color:var(--mut);font-size:14px;margin:6px 0 0}
@@ -93,20 +104,20 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
 <div class="pane on" id="pTrain">
 <div class="hero"><div class="wrap">
   <div class="top"><h1>Mental math gym</h1></div>
-  <p class="sub">50 tricks. The workout keeps sending you the ones you are slowest at.</p>
+  <p class="sub"><span id="nT"></span> tricks. You train 8 at a time; a trick moves on when it reaches level 3.</p>
   <div class="kpis">
     <div class="kpi"><b id="kStreak" class="num">0</b><span>day streak</span></div>
     <div class="kpi"><b id="kToday" class="num">0</b><span>solved today</span></div>
-    <div class="kpi"><b id="kMast" class="num">0</b><span>of 50 mastered</span></div>
+    <div class="kpi"><b id="kMast" class="num">0</b><span id="kTot">mastered</span></div>
   </div>
   <div class="go">
-    <button class="big w" id="bWork"><b>Daily workout</b><span>25 problems, weighted to your weak spots</span></button>
+    <button class="big w" id="bWork"><b>Daily workout</b><span id="wSub">25 problems from your set</span></button>
     <button class="big s" id="bSprint"><b>60-second sprint</b><span id="best">Best: none yet</span></button>
   </div>
-  <div class="cl">Workout and sprint include</div>
-  <div class="chips" id="chips"></div>
-  <div class="chips" style="margin-top:8px"><button class="chip" id="strict" aria-pressed="false">Strict: hide answer length</button></div>
-  <button class="tod" id="tod"><small>Trick of the day</small><b id="todN"></b><span id="todE" class="num"></span></button>
+  <button class="bench" id="bBench"><b>2-minute benchmark</b><span id="bBest">Track your raw speed</span></button>
+  <div class="cl">Your set</div>
+  <div id="setL"></div>
+  <p class="sub2" id="setN"></p>
 </div></div>
 </div>
 <div class="pane" id="pTricks">
@@ -131,7 +142,23 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
     <p class="pe">Speed is the target time divided by your time on correct answers: 100% is on target (dashed line), higher is faster. Targets get tougher as you level up, so holding 100% at a higher level is still progress.</p>
   </div>
 </div>
-<div class="wrap"><p class="foot">How to train: learn one trick at a time (open it, read the rule, drill 20). Levels rise automatically when you get 9 of the last 10 right within the target time. Most answers are checked the moment you finish typing; estimates need Enter. Then do the daily workout to keep everything sharp. Progress is saved on this phone only.<br><button id="rst" class="lnk">Reset all progress</button></p></div>
+<div class="wrap cat">
+  <h2>Benchmark<small>2-minute test</small></h2>
+  <p class="pe" id="bnE">Run the 2-minute benchmark on the Train tab to set a baseline. It is the same kind of test every time (plain +, −, ×, ÷), so the score shows your raw speed over months.</p>
+  <div id="bnB" hidden>
+    <div class="pk"><div><b id="bnBest" class="num"></b><span>best</span></div><div><b id="bnLast" class="num"></b><span>latest</span></div><div><b id="bnFirst" class="num"></b><span>first</span></div></div>
+    <svg id="bnSvg" viewBox="0 0 280 64" role="img" aria-label="Benchmark scores over time" style="display:block;width:100%;height:auto;overflow:visible;margin-top:12px"></svg>
+    <p class="pe" id="bnC"></p>
+  </div>
+</div>
+<div class="wrap cat">
+  <h2>Workout settings</h2>
+  <h3>Categories in your workout and sprint</h3>
+  <div class="set" id="chips"></div>
+  <h3>Options</h3>
+  <div class="set"><button id="allT" aria-pressed="false">Use all tricks, not only my set</button><button id="strict" aria-pressed="false">Strict: hide answer length</button></div>
+</div>
+<div class="wrap"><p class="foot">How to train: learn one trick at a time (open it, read the rule, drill 20). Levels rise automatically when you get 9 of the last 10 right within the target time. Most answers are checked the moment you finish typing; estimates need Enter. The daily workout draws on your set of 8 tricks, brings back earlier misses after 1, 3 and 7 days, and mixes in tricks you have already taken to level 3. Progress is saved on this phone only.<br><button id="rst" class="lnk">Reset all progress</button></p></div>
 </div>
 <nav class="tabs" id="tabs">
   <button data-tab="pTrain" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 9-12h-6z"/></svg>Train</button>
@@ -159,6 +186,16 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
 .seg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .seg b{display:block;font-size:15px}
 .seg span{font-size:15px;color:var(--mut)}
+.mh{font-size:17px;font-weight:700;margin:4px 0 6px}
+.hm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:6px 0}
+.hm span,.hm button{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;border:0;border-radius:4px;padding:0;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hm span{color:var(--mut);font-weight:700}
+.hm .u{background:var(--card);color:var(--mut)}
+.hm .f{background:light-dark(#bfe5d0,#1f5a40)}
+.hm .m{background:light-dark(#f8dcc0,#6b4a26)}
+.hm .s{background:light-dark(#f3c1bb,#6e2a24)}
+#trick .pe{color:var(--mut);font-size:14px;margin:6px 0 16px}
+.pin{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;font-size:16px;font-weight:500;margin:0 0 16px}
 .drill{width:100%;border:0;border-radius:16px;background:var(--btn);color:var(--bti);font-size:20px;font-weight:700;padding:16px;margin:18px 0 0;min-height:60px;position:sticky;bottom:calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 0 0 14px var(--bg)}
 #trick::after{content:'';flex:0 0 calc(env(safe-area-inset-bottom) + 28px)}
 </style>
@@ -172,6 +209,9 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
 <div class="wrap">
   <p class="how" id="tHow"></p>
   <div class="st"><div><b id="tLv" class="num"></b><span>current level</span></div><div><b id="tAcc" class="num"></b><span>right, last 12</span></div><div><b id="tMed" class="num"></b><span id="tTgt">median time</span></div></div>
+  <div id="tMap"></div>
+  <p class="lvh" id="tSet"></p>
+  <button class="pin" id="tPin"></button>
   <p class="lvh">Pick a level (it also moves by itself as you improve)</p>
   <div class="seg" id="tSeg"></div>
   <button class="drill" id="tGo">Drill 20 problems</button>
@@ -245,7 +285,7 @@ h1{font-size:clamp(30px,8.4vw,48px);line-height:1.05;margin:8px 0 4px;font-weigh
 #rHome{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 <div class="rh"><div class="wrap"><small id="rMode"></small><h1 id="rScore" class="num"></h1><p id="rMsg"></p>
-  <div class="rk"><div><b id="rAcc" class="num"></b><span>accuracy</span></div><div><b id="rMed" class="num"></b><span>median time</span></div><div><b id="rLv" class="num"></b><span>level changes</span></div></div>
+  <div class="rk" id="rk"><div><b id="rAcc" class="num"></b><span>accuracy</span></div><div><b id="rMed" class="num"></b><span>median time</span></div><div><b id="rLv" class="num"></b><span>level changes</span></div></div>
 </div></div>
 <div class="wrap"><div class="rl2" id="rList"></div><div id="rMiss"></div><div class="btns"><button id="rHome">Home</button><button id="rAgain">Go again</button></div></div>
 </section>
@@ -265,7 +305,7 @@ const r1=x=>{const m=10**Math.floor(Math.log10(x));return Math.round(x/m)*m};
 const P=(q,a,s,lab)=>({q,a:+(+a).toFixed(4),s,lab:lab||''});
 const EST=(q,a,est,tol,s)=>{a=+(+a).toFixed(2);return{q,a,est,tol,s:`${s} (exact ${fm(a)})`,lab:`estimate within ${tol*100}%, then Enter`}};
 
-const CATS=[['base','Foundations','Basics'],['add','Addition','Add'],['sub','Subtraction','Subtract'],['mul','Multiplication','Multiply'],['div','Division','Divide'],['pct','Percentages','Percent'],['dec','Decimals and fractions','Decimals'],['est','Estimation','Estimate'],['fin','Finance shortcuts','Finance'],['mix','Mixed chains','Chains']];
+const CATS=[['base','Foundations','Basics'],['add','Addition','Add'],['sub','Subtraction','Subtract'],['mul','Multiplication','Multiply'],['div','Division','Divide'],['pct','Percentages','Percent'],['dec','Decimals and fractions','Decimals'],['est','Estimation','Estimate'],['fin','Finance shortcuts','Finance'],['mix','Mixed chains','Chains'],['rat','Ratios and averages','Ratios']];
 
 const T=[
 {id:'tab',c:'base',n:'Times tables to 12×12',r:'Instant recall of every product to 12×12. Rebuild a slow one from ×5 or ×10.',h:'Everything faster depends on these. When a fact is slow, anchor it: 7×8 = 7×5 + 7×3, and 9×7 = 70 − 7. Drill until you no longer need the anchor.',e:'7 × 8 = 35 + 21 = 56',t:2.5,
@@ -378,20 +418,35 @@ g(L){if(L==1){const e=2*r(3,30),mi=r(4,14);return P(`EBITDA ${e} at ${mi+.5}×`,
 {id:'xC',c:'mix',n:'Running total',r:'Work strictly left to right and keep only the running total in your head; drop each number once it is used.',h:'47 + 38 − 29 + 16: say only the results: 85, 56, 72. Use the single-step tricks on each hop (− 29 is − 30 + 1). 252 ÷ 7 × 5 − 48: 36, 180, 132.',e:'47 + 38 − 29 + 16 → 85 → 56 → 72',t:10,
 g(L){let x,q;const st=[];if(L==1){x=r(25,90);q=String(x);for(let i=0;i<3;i++){if(i&&x>45&&Math.random()<.6){const b=r(11,Math.min(59,x-8));x-=b;q+=` − ${b}`}else{const b=r(12,60);x+=b;q+=` + ${b}`}st.push(x)}}else if(L==2){const a=r(12,25),b=r(3,9),c=r(15,90);x=a*b;st.push(x);x+=c;st.push(x);const d=r(11,Math.min(95,x-5));x-=d;st.push(x);q=`${a} × ${b} + ${c} − ${d}`}else{const d=r(3,9),Q=r(12,40),m=r(3,9);x=Q;st.push(x);x*=m;st.push(x);const c=r(15,Math.min(95,x-5));x-=c;st.push(x);q=`${d*Q} ÷ ${d} × ${m} − ${c}`}return P(q,x,st.join(' → '))}},
 {id:'xP',c:'mix',n:'Calculate, then percent',r:'Finish the first calculation, then apply the percentage to that result as one more step.',h:'18 × 25 − 20%: first 450 (halve and double: 9 × 50). Then 20% of 450 = 90, so 360. A faster route for some: −20% is ×0.8, −25% is ×¾, +50% is ×1.5.',e:'18 × 25 − 20% = 450 − 90 = 360',t:10,
-g(L){for(;;){let q,base;if(L<3){const a=L==1?2*r(3,12):r(12,48),b=pick(L==1?[5,15,25,50]:[15,25,35,12,45]);base=a*b;q=`${a} × ${b}`}else if(Math.random()<.5){const d=r(3,9),Q=10*r(4,30);base=Q;q=`${d*Q} ÷ ${d}`}else{const a=r(23,180),b=r(25,180);base=a+b;q=`${a} + ${b}`}const p=pick(L==1?[10,20,50,25]:L==2?[5,15,30,40,75]:[21,9,35,12,15]),up=L==1||Math.random()<.5,d=base*p/100;if(!Number.isInteger(d))continue;const a2=up?base+d:base-d;return P(`${q} ${up?'+':'−'} ${p}%`,a2,`${q} = ${base}; ${p}% = ${d}; ${base} ${up?'+':'−'} ${d} = ${a2}`,'% applies to the result so far')}}}
+g(L){for(;;){let q,base;if(L<3){const a=L==1?2*r(3,12):r(12,48),b=pick(L==1?[5,15,25,50]:[15,25,35,12,45]);base=a*b;q=`${a} × ${b}`}else if(Math.random()<.5){const d=r(3,9),Q=10*r(4,30);base=Q;q=`${d*Q} ÷ ${d}`}else{const a=r(23,180),b=r(25,180);base=a+b;q=`${a} + ${b}`}const p=pick(L==1?[10,20,50,25]:L==2?[5,15,30,40,75]:[21,9,35,12,15]),up=L==1||Math.random()<.5,d=base*p/100;if(!Number.isInteger(d))continue;const a2=up?base+d:base-d;return P(`${q} ${up?'+':'−'} ${p}%`,a2,`${q} = ${base}; ${p}% = ${d}; ${base} ${up?'+':'−'} ${d} = ${a2}`,'% applies to the result so far')}}},
+
+{id:'eR',c:'est',n:'Estimate a square root',r:'Find the nearest perfect square, then adjust: √n ≈ r + (n − r²) ÷ 2r.',h:'√52: the nearest square is 49 = 7². 52 is 3 more, so add 3 ÷ 14 ≈ 0.21 → 7.21. Below a square you subtract: √60 = 8 − 4 ÷ 16 = 7.75. For big numbers work from a round root: √5000 ≈ 70 + 100 ÷ 140 ≈ 70.7. It pays to know the squares up to 31². Type an answer within 2% (level 1) or 1% and press Enter; the whole-number root alone is usually not close enough.',e:'√52 ≈ 7 + 3/14 ≈ 7.21',t:10,
+g(L){for(;;){const n=L==1?r(10,99):L==2?r(101,999):r(1000,9999),sq=Math.sqrt(n),r0=L==3?Math.round(sq/10)*10:Math.round(sq),d=n-r0*r0,tol=L==1?.02:.01,est=+(r0+d/(2*r0)).toFixed(2);if(d==0||Math.abs(est-sq)/sq>tol*.8)continue;return EST(`√${n}`,sq,est,tol,`nearest square ${r0}² = ${r0*r0}; ${n} is ${Math.abs(d)} ${d>0?'more':'less'}; ${r0} ${d>0?'+':'−'} ${Math.abs(d)}/${2*r0} ≈ ${fm(est)}`)}}},
+{id:'rS',c:'rat',n:'Split in a ratio',r:'Add the parts, divide the total by that sum to get one part, then multiply.',h:'Split 350 in 3 : 4. There are 7 parts, one part is 50, so the shares are 150 and 200. A missing term works the same way, by finding the scale factor: 3 : 8 = 45 : ? → 45 ÷ 3 = 15, so ? = 8 × 15 = 120.',e:'350 in 3 : 4 → 350 ÷ 7 = 50 → 150 and 200',t:8,
+g(L){if(L==3){const a=r(2,9);let b;do b=r(2,12);while(b==a||gcd(a,b)>1);const k=r(4,25);return P(`${a} : ${b} = ${a*k} : ?`,b*k,`${a*k} ÷ ${a} = ${k}; ${b} × ${k} = ${b*k}`,'find ?')}for(;;){const ps=L==1?[r(1,5),r(2,7)]:[r(1,5),r(2,6),r(3,8)];if(new Set(ps).size<ps.length)continue;const sum=ps.reduce((x,y)=>x+y,0),u=5*r(L==1?2:4,L==1?20:40),big=Math.max(...ps),ask=L==1&&Math.random()<.5?Math.min(...ps):big;return P(`${sum*u} in ${ps.join(' : ')}`,ask*u,`${ps.join(' + ')} = ${sum} parts; ${sum*u} ÷ ${sum} = ${u}; ${ask} × ${u} = ${ask*u}`,ask==big?'largest share?':'smallest share?')}}},
+{id:'rA',c:'rat',n:'Average by balancing',r:'Pick a round anchor near the numbers, add up how far each one is above or below it, and share that out.',h:'Average of 47, 52, 49, 56: anchor 50. The gaps are −3, +2, −1, +6, total +4. Shared over 4 numbers that is +1, so the average is 51. You never add the big numbers themselves.',e:'47, 52, 49, 56 → 50 + 4 ÷ 4 = 51',t:10,
+g(L){const n=L==1?3:L==2?4:5,A=L==3?10*r(12,90):10*r(3,9),sp=L==1?6:L==2?9:14;for(;;){const dv=Array.from({length:n},()=>r(-sp,sp)),tot=dv.reduce((x,y)=>x+y,0);if(tot%n||tot==0||dv.includes(0)||new Set(dv).size<n)continue;const m=tot/n,avg=A+m;return P(dv.map(d=>A+d).join(', '),avg,`anchor ${A}: ${dv.map(d=>(d<0?'−':'+')+Math.abs(d)).join(' ')} = ${tot<0?'−':'+'}${Math.abs(tot)}; ${Math.abs(tot)} ÷ ${n} = ${Math.abs(m)}; ${A} ${m<0?'−':'+'} ${Math.abs(m)} = ${avg}`,'average?')}}}
 ];
 const TI=Object.fromEntries(T.map(t=>[t.id,t]));
+const ORDER=['bond','tab','dbl','dfact','aL','aR','aB','sR','sU','s9','m5','m48','m9','m11','mS','p10','pQ','xF','rA','aC','sS','sL','mH','m12','m25','d5','dH','dC','pF','pC','rS','xM','xD','eM','eP','f72','fR','mT','mD','mQ','mTe','mN','dS','d9','pW','xQ','eD','eR','fM','fC','fV','xC','xP'];
+const TO=ORDER.map(id=>TI[id]).filter(Boolean).concat(T.filter(t=>!ORDER.includes(t.id)));
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- state ---------- */
 const K='mmgym.v1';
-const blank=()=>({st:{},days:{},log:{},best:0,cats:CATS.map(c=>c[0]),strict:false,up:0,rst:0,v:2});
+const blank=()=>({st:{},days:{},log:{},tt:{},due:[],bench:[],pin:[],all:false,best:0,cats:CATS.map(c=>c[0]),strict:false,up:0,rst:0,v:3});
 function clean(j){const o=blank();if(!j||typeof j!=='object')return o;o.best=Math.max(0,j.best|0);o.up=+j.up||0;o.rst=+j.rst||0;
-  if(Array.isArray(j.cats)){const c=j.cats.filter(x=>CATS.some(y=>y[0]===x));if(c.length)o.cats=c;if((j.v|0)<2)for(const n of['dec','est','fin','mix'])if(!o.cats.includes(n))o.cats.push(n)}o.strict=!!j.strict;
+  if(Array.isArray(j.cats)){const c=j.cats.filter(x=>CATS.some(y=>y[0]===x));if(c.length)o.cats=c;if((j.v|0)<2)for(const n of['dec','est','fin','mix'])if(!o.cats.includes(n))o.cats.push(n);if((j.v|0)<3&&!o.cats.includes('rat'))o.cats.push('rat')}o.strict=!!j.strict;o.all=!!j.all;
+  const DR=/^\d{4}-\d\d-\d\d$/;
+  if(Array.isArray(j.pin))o.pin=j.pin.filter(x=>TI[x]).slice(0,20);
+  if(Array.isArray(j.due))o.due=j.due.filter(d=>d&&TI[d.id]&&typeof d.q==='string'&&d.q.length<60&&typeof d.s==='string'&&d.s.length<300&&Number.isFinite(+d.a)&&DR.test(d.on)).slice(-60).map(d=>({id:d.id,lv:Math.min(3,Math.max(1,d.lv|0)),q:d.q,a:+d.a,s:d.s,lab:typeof d.lab==='string'?d.lab.slice(0,60):'',tol:+d.tol||0,st:Math.min(2,Math.max(0,d.st|0)),on:d.on}));
+  if(j.tt&&typeof j.tt==='object')for(const k of Object.keys(j.tt)){const v=j.tt[k];if(/^\d{1,2}x\d{1,2}$/.test(k)&&Array.isArray(v))o.tt[k]=[Math.max(0,v[0]|0),Math.max(0,v[1]|0),Math.max(0,+v[2]||0)]}
+  if(Array.isArray(j.bench))o.bench=j.bench.filter(b=>b&&DR.test(b.d)).slice(-200).map(b=>({d:b.d,n:Math.max(0,b.n|0)}));
   if(j.st&&typeof j.st==='object')for(const id of Object.keys(j.st)){const R=j.st[id];if(TI[id]&&R&&Array.isArray(R.h))o.st[id]={lvl:Math.min(3,Math.max(1,R.lvl|0)),n:Math.max(0,R.n|0),h:R.h.filter(x=>Array.isArray(x)&&x.length===3).map(x=>[x[0]?1:0,+x[1]||0,x[2]|0]).slice(-40)}}
   if(j.days&&typeof j.days==='object')for(const d of Object.keys(j.days))if(/^\d{4}-\d\d-\d\d$/.test(d))o.days[d]=Math.max(0,j.days[d]|0);
   if(j.log&&typeof j.log==='object')for(const d of Object.keys(j.log)){const L=j.log[d];if(/^\d{4}-\d\d-\d\d$/.test(d)&&L&&typeof L==='object')o.log[d]={n:Math.max(0,L.n|0),ok:Math.max(0,L.ok|0),p:Math.max(0,+L.p||0)}}
   return o}
-function merge(a,b){if(a.rst!==b.rst)return a.rst>b.rst?a:b;const o=blank();o.rst=a.rst;o.best=Math.max(a.best,b.best);o.up=Math.max(a.up,b.up);o.cats=a.up>=b.up?a.cats:b.cats;o.strict=a.up>=b.up?a.strict:b.strict;
+function merge(a,b){if(a.rst!==b.rst)return a.rst>b.rst?a:b;const o=blank();o.rst=a.rst;o.best=Math.max(a.best,b.best);o.up=Math.max(a.up,b.up);o.cats=a.up>=b.up?a.cats:b.cats;o.strict=a.up>=b.up?a.strict:b.strict;{const nw=a.up>=b.up?a:b;o.tt=nw.tt;o.due=nw.due;o.bench=nw.bench;o.pin=nw.pin;o.all=nw.all}
   for(const d of new Set([...Object.keys(a.log),...Object.keys(b.log)])){const x=a.log[d],y=b.log[d];o.log[d]=!y||(x&&x.n>=y.n)?x:y}
   for(const id of new Set([...Object.keys(a.st),...Object.keys(b.st)])){const x=a.st[id],y=b.st[id];o.st[id]=!y||(x&&x.n>=y.n)?x:y}
   for(const d of new Set([...Object.keys(a.days),...Object.keys(b.days)]))o.days[d]=Math.max(a.days[d]||0,b.days[d]||0);return o}
@@ -413,6 +468,11 @@ const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Mat
 function perf(t){const R=S.st[t.id];if(!R||R.h.length<3)return null;let h=R.h.filter(x=>x[2]===R.lvl).slice(-12);if(h.length<3)h=R.h.slice(-12);const acc=h.filter(x=>x[0]).length/h.length,m=med(h.filter(x=>x[0]).map(x=>x[1]));return{acc,m,sc:acc*(m?Math.min(1,tgt(t,R.lvl)/m):0)}}
 function mast(t){const R=S.st[t.id],p=perf(t);if(!R)return 0;return((R.lvl-1)+(p?p.sc:0))/3}
 function adjust(t){const R=rec(t.id),h=R.h.filter(x=>x[2]===R.lvl).slice(-10);if(R.lvl<3&&h.length>=10){const ok=h.filter(x=>x[0]).length,m=med(h.filter(x=>x[0]).map(x=>x[1]));if(ok>=9&&m<=tgt(t,R.lvl)){R.lvl++;return 1}}const l6=R.h.slice(-6);if(R.lvl>1&&l6.length===6&&l6.every(x=>x[2]===R.lvl)&&l6.filter(x=>x[0]).length<=3){R.lvl--;return -1}return 0}
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dk(d)};
+const solid=t=>{const R=S.st[t.id];return !!R&&R.lvl>=3};
+function activeSet(){const pins=S.pin.map(id=>TI[id]).filter(t=>t&&!solid(t)),rest=TO.filter(t=>S.cats.includes(t.c)&&!solid(t)&&!S.pin.includes(t.id));return pins.concat(rest).slice(0,Math.max(8,pins.length))}
+function ttCls(v){if(!v||!v[0])return'u';return v[1]/v[0]<.7||v[2]>4500?'s':v[2]>2500?'m':'f'}
+function mapHtml(){let h='<h3 class="mh">Your times-table map</h3><div class="hm"><span>×</span>';for(let b=2;b<=12;b++)h+=`<span>${b}</span>`;for(let a=2;a<=12;a++){h+=`<span>${a}</span>`;for(let b=2;b<=12;b++){const k=Math.min(a,b)+'x'+Math.max(a,b);h+=`<button class="${ttCls(S.tt[k])}" data-k="${k}">${a*b}</button>`}}return h+'</div><p class="pe" id="tMapI">Green: under 2.5 s. Apricot: 2.5 to 4.5 s. Red: slower or often wrong. Blank: not seen yet. Tap a square for its numbers.</p>'}
 function streak(){let n=0;const d=new Date();if(!S.days[dk(d)])d.setDate(d.getDate()-1);while(S.days[dk(d)]){n++;d.setDate(d.getDate()-1)}return n}
 
 /* ---------- views ---------- */
@@ -423,16 +483,26 @@ function renderHome(){
   $('kStreak').textContent=streak();
   $('kToday').textContent=S.days[dk()]||0;
   $('kMast').textContent=T.filter(t=>{const R=S.st[t.id],p=perf(t);return R&&R.lvl===3&&p&&p.sc>=.8}).length;
+  $('kTot').textContent=`of ${T.length} mastered`;$('nT').textContent=T.length;
   $('best').textContent=S.best?`Best: ${S.best} correct`:'Best: none yet';
-  $('chips').innerHTML=CATS.map(([id,,s])=>`<button class="chip" data-cat="${id}" aria-pressed="${S.cats.includes(id)}">${s}</button>`).join('');
-  $('strict').setAttribute('aria-pressed',!!S.strict);renderProg();
-  const day=Math.floor(Date.now()/864e5),td=T[day%T.length];
-  $('todN').textContent=td.n;$('todE').textContent=td.e;$('tod').dataset.id=td.id;
+  const act=activeSet(),AS=new Set(act.map(t=>t.id)),due=S.due.filter(d=>d.on<=dk()).length;
+  $('wSub').textContent=(S.all?'25 problems across all tricks':'25 problems from your set')+(due?` · ${due} review${due>1?'s':''} due`:'');
+  $('bBest').textContent=S.bench.length?`Best ${Math.max(...S.bench.map(b=>b.n))} · latest ${S.bench[S.bench.length-1].n}`:'Track your raw speed';
+  $('setL').innerHTML=act.length?act.map(t=>{const R=S.st[t.id];return `<button class="srow" data-id="${t.id}"><b>${t.n}</b><span>${R?'Level '+R.lvl:'New'}<i><u style="width:${Math.round(mast(t)/.667*100)}%"></u></i></span></button>`}).join(''):'<p class="sub2">Every trick in your chosen categories is at level 3. The workout now keeps them all sharp.</p>';
+  const nxt=TO.find(t=>S.cats.includes(t.c)&&!solid(t)&&!AS.has(t.id)),done=T.filter(solid).length;
+  $('setN').textContent=act.length?`${done} of ${T.length} tricks at level 3.${nxt?' Next to join: '+nxt.n+'.':''}`:'';
+  $('chips').innerHTML=CATS.map(([id,,sh])=>`<button data-cat="${id}" aria-pressed="${S.cats.includes(id)}">${sh}</button>`).join('');
+  $('strict').setAttribute('aria-pressed',!!S.strict);$('allT').setAttribute('aria-pressed',!!S.all);renderProg();
   $('filt').innerHTML=[['all','','All'],...CATS].map(([id,,sh])=>`<button data-f="${id}" aria-pressed="${filt===id}">${sh}</button>`).join('');
   $('cats').innerHTML=CATS.filter(c=>filt==='all'||c[0]===filt).map(([c,name])=>{const ts=T.filter(t=>t.c===c),avg=Math.round(ts.reduce((a,t)=>a+mast(t),0)/ts.length*100);
-    return `<div class="cat"><h2>${name}<small>${avg}% mastered</small></h2>`+ts.map(t=>{const R=S.st[t.id];return `<button class="row" data-id="${t.id}"><span class="rn"><b>${t.n}</b><small>${t.r}</small></span><span class="rl">${R?'Level '+R.lvl:'New'}<span class="mb"><i style="width:${Math.round(mast(t)*100)}%"></i></span></span></button>`}).join('')+'</div>'}).join('');
+    return `<div class="cat"><h2>${name}<small>${avg}% mastered</small></h2>`+ts.map(t=>{const R=S.st[t.id];return `<button class="row" data-id="${t.id}"><span class="rn"><b>${t.n}</b><small>${t.r}</small></span><span class="rl">${AS.has(t.id)?'In set · ':''}${R?'L'+R.lvl:'New'}<span class="mb"><i style="width:${Math.round(mast(t)*100)}%"></i></span></span></button>`}).join('')+'</div>'}).join('');
 }
 function renderProg(){
+  const bn=S.bench;$('bnE').hidden=bn.length>0;$('bnB').hidden=!bn.length;
+  if(bn.length){const ns=bn.map(b=>b.n),last=bn.slice(-30),lo=Math.min(...last.map(b=>b.n)),hi=Math.max(...last.map(b=>b.n)),Yb=v=>+(58-(hi>lo?(v-lo)/(hi-lo):.5)*52).toFixed(1),pts=last.map((b,i)=>[+(last.length>1?4+i*272/(last.length-1):140).toFixed(1),Yb(b.n)]);
+    $('bnBest').textContent=Math.max(...ns);$('bnLast').textContent=ns[ns.length-1];$('bnFirst').textContent=ns[0];
+    $('bnSvg').innerHTML=(pts.length>1?`<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`:'')+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--acc)"/>`).join('');
+    $('bnC').textContent=`${bn.length} run${bn.length>1?'s':''} since ${bn[0].d}. The chart shows the latest ${last.length}, from ${lo} to ${hi} solved in two minutes.`}
   const any=Object.keys(S.days).length>0;$('progE').hidden=any;$('progB').hidden=!any;if(!any)return;
   const D=[],d=new Date();d.setDate(d.getDate()-27);
   for(let i=0;i<28;i++){const k=dk(d),L=S.log[k];D.push({n:Math.max(S.days[k]||0,L?L.n:0),ln:L?L.n:0,ok:L?L.ok:0,ps:L?L.p:0});d.setDate(d.getDate()+1)}
@@ -452,40 +522,61 @@ function openTrick(id){const t=TI[id];cur=t;const R=S.st[t.id],p=perf(t);
   $('tLv').textContent=R?R.lvl+' / 3':'1 / 3';$('tAcc').textContent=p?Math.round(p.acc*100)+'%':'–';
   const lv=R?R.lvl:1;$('tMed').textContent=p&&p.m?(p.m/1000).toFixed(1)+' s':'–';$('tTgt').textContent=`median, target ${(tgt(t,lv)/1000).toFixed(1)} s`;
   $('tSeg').innerHTML=[1,2,3].map(l=>`<button data-lv="${l}" aria-pressed="${l===lv}"><b>Level ${l}</b><span class="num">${t.g(l).q}</span></button>`).join('');
+  const inSet=activeSet().some(x=>x.id===t.id),pinned=S.pin.includes(t.id);
+  $('tSet').textContent=solid(t)?'Level 3 reached: this trick has left your set and comes back in workouts for maintenance.':inSet?'This trick is in your set.':'Not in your set yet. It joins when earlier tricks reach level 3.';
+  $('tPin').hidden=solid(t)||(inSet&&!pinned);$('tPin').textContent=pinned?'Remove from my set':'Add to my set now';
+  $('tMap').innerHTML=t.id==='tab'?mapHtml():'';
   show('trick')}
 
 /* ---------- game ---------- */
 let G=null,raf=0;
+const BT={id:'_b',n:'2-minute benchmark',r:'',t:3};
+function benchQ(){const k=r(0,3);if(k<2){const a=r(2,100),b=r(2,100);return k?P(`${a+b} − ${a}`,b,''):P(`${a} + ${b}`,a+b,'')}const a=r(2,12),b=r(2,100);return k==2?P(`${a} × ${b}`,a*b,''):P(`${a*b} ÷ ${a}`,b,'')}
+function tabQ(L){let best=null,bw=-1;for(let i=0;i<5;i++){const p=TI.tab.g(L),[a,b]=p.q.split(' × ').map(Number),v=S.tt[Math.min(a,b)+'x'+Math.max(a,b)],w=(!v||!v[0]?2.2:1+Math.min(3,v[2]/2500)+3*(1-v[1]/v[0]))*(.6+Math.random()*.8);if(w>bw){bw=w;best=p}}return best}
+function addDue(t,lv,q){let d=S.due.find(x=>x.id===t.id&&x.q===q.q);if(!d){d={id:t.id,lv,q:q.q,a:q.a,s:q.s,lab:q.lab||'',tol:q.tol||0};S.due.push(d);if(S.due.length>60)S.due.shift()}d.st=0;d.on=addDays(1)}
 function start(mode,opts={}){
-  G={mode,n:mode==='sprint'?Infinity:mode==='drill'?20:25,res:[],retry:[],lvch:[],inp:'',lock:false,hint:false,prev:null,t:null,q:null,
-     tid:opts.tid||null,end:mode==='sprint'?performance.now()+60000:0,pool:T.filter(t=>mode==='drill'?t.id===opts.tid:S.cats.includes(t.c))};
+  const timed=mode==='sprint'||mode==='bench',dur=mode==='bench'?120000:60000,inC=T.filter(t=>S.cats.includes(t.c)),act=activeSet(),sol=inC.filter(solid),today=dk();
+  G={mode,timed,dur,n:timed?Infinity:mode==='drill'?20:25,res:[],retry:[],lvch:[],inp:'',lock:false,hint:false,prev:null,t:null,q:null,score:0,
+     tid:opts.tid||null,end:timed?performance.now()+dur:0,act,sol,
+     pool:mode==='drill'?[TI[opts.tid]]:S.all?inC:act.concat(sol),
+     rev:mode==='work'?S.due.filter(d=>d.on<=today).slice(0,10):[]};
   if(!G.pool.length)G.pool=T.slice();
   $('hintB').setAttribute('aria-pressed','false');
   show('play');next();cancelAnimationFrame(raf);tick();
 }
 function weight(t){const R=S.st[t.id];if(!R||R.h.length<5)return 2;const p=perf(t);return .4+3*(1-(p?p.sc:0))}
-function choose(){if(G.mode==='drill')return G.pool[0];let pool=G.pool.filter(t=>t.id!==G.prev);if(!pool.length)pool=G.pool;if(G.mode==='sprint')return pick(pool);const w=pool.map(weight),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[pool.length-1]}
-function over(){return G.mode==='sprint'?performance.now()>=G.end:G.res.length>=G.n}
+function choose(){if(G.mode==='drill')return G.pool[0];let src=G.pool;if(G.mode==='work'&&!S.all&&G.act.length&&G.sol.length)src=Math.random()<.75?G.act:G.sol;let pool=src.filter(t=>t.id!==G.prev);if(!pool.length)pool=src;if(G.mode==='sprint')return pick(pool);const w=pool.map(weight),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[pool.length-1]}
+function over(){return G.timed?performance.now()>=G.end:G.res.length>=G.n}
 function next(){
   if(over())return finish();
   G.lock=false;G.inp='';$('play').classList.remove('w');
-  const i=G.res.length,ri=G.retry.findIndex(x=>x.at<=i);
-  if(ri>=0){const it=G.retry.splice(ri,1)[0];G.t=it.t;G.lv=it.lv;G.q=it.q}
-  else{const t=choose();G.t=t;G.lv=rec(t.id).lvl;G.q=t.g(G.lv)}
+  const i=G.res.length,ri=G.retry.findIndex(x=>x.at<=i);let tag='';
+  if(G.mode==='bench'){G.t=BT;G.lv=1;G.q=benchQ()}
+  else if(ri>=0){const it=G.retry.splice(ri,1)[0];G.t=it.t;G.lv=it.lv;G.q=it.q;tag=' · retry'}
+  else if(G.rev.length){const d=G.rev.shift();G.t=TI[d.id];G.lv=d.lv;G.q={q:d.q,a:d.a,s:d.s,lab:d.lab,tol:d.tol||undefined,rv:1};tag=' · review'}
+  else{const t=choose();G.t=t;G.lv=rec(t.id).lvl;G.q=t.id==='tab'?tabQ(G.lv):t.g(G.lv)}
   G.prev=G.t.id;G.t0=performance.now();G.A=fm(G.q.a);$('pad').classList.toggle('est',!!G.q.tol);
-  $('ptn').textContent=`${G.t.n} · level ${G.lv}${G.q.re?' · retry':''}`;
+  $('ptn').textContent=G.mode==='bench'?`2-minute benchmark · ${G.score} solved`:`${G.t.n} · level ${G.lv}${tag}`;
   $('plab').textContent=G.q.lab;
   const q=$('pq');q.textContent=G.q.q;q.style.fontSize=G.q.q.length>16?'clamp(26px,7.5vw,44px)':G.q.q.length>11?'clamp(34px,10vw,60px)':'';
   $('pa').className='ans num';drawAns();
   const R=S.st[G.t.id];
-  $('fb').innerHTML=(G.hint||!R||R.n<5)?`<p class="r">Trick: ${G.t.r}</p>`:'';
-  $('pf').style.width=G.mode==='sprint'?'':Math.min(100,G.res.length/G.n*100)+'%';
+  $('fb').innerHTML=G.mode!=='bench'&&(G.hint||!R||R.n<5)?`<p class="r">Trick: ${G.t.r}</p>`:'';
+  $('pf').style.width=G.timed?'':Math.min(100,G.res.length/G.n*100)+'%';
 }
 function drawAns(){const pa=$('pa');if(G.q.tol){pa.innerHTML='≈ '+(G.inp||'<u>?</u>');return}const rest=S.strict?(G.inp?0:1):Math.max(0,G.A.length-G.inp.length);pa.innerHTML=G.inp+'<u>'+'_'.repeat(rest)+'</u>'}
 function check(){const v=parseFloat(G.inp),q=G.q;return q.tol?Math.abs(v-q.a)<=q.tol*Math.abs(q.a)+1e-9:v===q.a}
 function key(k){
   if(!G||!G.q)return;
   if(G.lock){if(G.wait&&k==='n')next();return}
+  if(G.mode==='bench'){
+    if(k==='b'){G.inp=G.inp.slice(0,-1);drawAns();return}
+    if(k==='s'){next();return}
+    if(k!=='e'&&!/^\d$/.test(k))return;
+    if(k!=='e'){if(G.inp.length>=9)return;G.inp+=k;drawAns()}
+    if(G.inp===G.A){G.score++;const day=dk();S.days[day]=(S.days[day]||0)+1;next()}
+    else if(G.inp&&(k==='e'||G.inp.length>=G.A.length)){const q=G.q;G.lock=true;$('pa').className='ans num bad';setTimeout(()=>{if(G&&G.q===q){G.lock=false;G.inp='';$('pa').className='ans num';drawAns()}},220)}
+    return}
   if(k==='b'){G.inp=G.inp.slice(0,-1);drawAns();return}
   if(k==='s'){judge(false);return}
   if(k==='e'){if(/\d/.test(G.inp))judge(check());return}
@@ -498,6 +589,8 @@ function judge(ok){
   R.n=(R.n||0)+1;R.h.push([ok?1:0,ms,G.lv]);if(R.h.length>40)R.h.shift();
   const Lg=S.log[day]||(S.log[day]={n:0,ok:0,p:0});Lg.n++;if(ok){Lg.ok++;Lg.p=+(Lg.p+Math.max(.25,Math.min(4,ms/tgt(t,G.lv)))).toFixed(2)}
   const ch=G.lv===R.lvl?adjust(t):0;if(ch)G.lvch.push([t.id,ch]);
+  if(t.id==='tab'){const [a,b]=q.q.split(' × ').map(Number),k=Math.min(a,b)+'x'+Math.max(a,b),v=S.tt[k]||(S.tt[k]=[0,0,0]),m=ok?Math.min(ms,10000):8000;v[0]++;if(ok)v[1]++;v[2]=Math.round(v[2]?v[2]*.6+m*.4:m)}
+  if(!q.re){if(!ok)addDue(t,G.lv,q);else if(q.rv){const d=S.due.find(x=>x.id===t.id&&x.q===q.q);if(d){d.st++;if(d.st>2)S.due=S.due.filter(x=>x!==d);else d.on=addDays([1,3,7][d.st])}}}
   G.res.push(ok?{id:t.id,ok,ms}:{id:t.id,ok,ms,q:q.q,a:q.a,s:q.s,lab:q.lab,tol:q.tol});S.days[day]=(S.days[day]||0)+1;save();
   G.lock=true;G.wait=false;
   const auto=d=>setTimeout(()=>{if(G&&G.q===q&&G.lock&&!G.wait)next()},d);
@@ -507,13 +600,17 @@ function judge(ok){
   if(!q.re)G.retry.push({at:G.res.length+3,t,lv:G.lv,q:Object.assign({},q,{re:1})});
   pa.className='ans num bad';pa.textContent=G.inp||'–';
   const head=`<p><span class="k num">${G.A}</span> is the ${q.tol?`exact answer; within ${q.tol*100}% counts`:'answer'}`;
-  if(G.mode==='sprint'){$('fb').innerHTML=`${head}</p><p class="s num">${q.s}</p>`;auto(1300);return}
-  $('fb').innerHTML=`${head}${q.re?'':' · this one comes back in a moment'}</p><p class="s num">${q.s}</p><p class="r">${t.r}</p>${ch<0?`<p class="r">Dropped to level ${R.lvl} to rebuild accuracy.</p>`:''}<button class="nx" id="nx">Next</button>`;
+  if(G.mode==='sprint'){$('fb').innerHTML=`${head}</p><p class="s num">${esc(q.s)}</p>`;auto(1300);return}
+  $('fb').innerHTML=`${head}${q.re?'':' · it comes back in a moment and again tomorrow'}</p><p class="s num">${esc(q.s)}</p><p class="r">${t.r}</p>${ch<0?`<p class="r">Dropped to level ${R.lvl} to rebuild accuracy.</p>`:''}<button class="nx" id="nx">Next</button>`;
   G.wait=true;$('play').classList.add('w');
 }
-function tick(){if(!G)return;const c=$('clock');if(G.mode==='sprint'){const left=Math.max(0,(G.end-performance.now())/1000);c.textContent=Math.ceil(left)+'s';$('pf').style.width=(100-left/60*100)+'%';if(left<=0&&!G.wait){finish();return}}else if(!G.lock)c.textContent=((performance.now()-G.t0)/1000).toFixed(1);raf=requestAnimationFrame(tick)}
+function tick(){if(!G)return;const c=$('clock');if(G.timed){const left=Math.max(0,(G.end-performance.now())/1000);c.textContent=Math.ceil(left)+'s';$('pf').style.width=(100-left/(G.dur/1000)*100)+'%';if(left<=0&&!G.wait){finish();return}}else if(!G.lock)c.textContent=((performance.now()-G.t0)/1000).toFixed(1);raf=requestAnimationFrame(tick)}
 function finish(){
   cancelAnimationFrame(raf);$('play').classList.remove('w');const g=G;G=null;if(!g)return;
+  if(g.mode==='bench'){const sc=g.score,prev=S.bench.length?Math.max(...S.bench.map(b=>b.n)):0;S.bench.push({d:dk(),n:sc});if(S.bench.length>200)S.bench.shift();save();
+    $('rMode').textContent='2-minute benchmark';$('rScore').textContent=sc;$('rMsg').textContent=S.bench.length==1?'Baseline set. Repeat it weekly to see the trend.':sc>prev?`New best. Previous best: ${prev}.`:`Best so far: ${prev}.`;
+    $('rk').hidden=true;$('rList').innerHTML='';$('rMiss').innerHTML='';$('rAgain').onclick=()=>start('bench');show('res');return}
+  $('rk').hidden=false;
   const n=g.res.length,ok=g.res.filter(x=>x.ok).length,m=med(g.res.filter(x=>x.ok).map(x=>x.ms));
   const nb=g.mode==='sprint'&&ok>S.best;if(nb){S.best=ok;save()}
   $('rMode').textContent=g.mode==='sprint'?'60-second sprint':g.mode==='drill'?'Drill: '+TI[g.tid].n:'Daily workout';
@@ -525,7 +622,7 @@ function finish(){
   $('rList').innerHTML=Object.entries(by).sort((a,b)=>a[1].filter(x=>x.ok).length/a[1].length-b[1].filter(x=>x.ok).length/b[1].length).map(([id,xs])=>{const t=TI[id],o=xs.filter(x=>x.ok).length,mm=med(xs.filter(x=>x.ok).map(x=>x.ms)),c=g.lvch.filter(x=>x[0]===id).reduce((a,x)=>a+x[1],0);
     return `<button class="rr" data-id="${id}"><b>${t.n}</b><span class="num">${o}/${xs.length}</span><span class="num">${mm?(mm/1000).toFixed(1)+' s':'–'}</span>${c?`<span class="${c>0?'up':'dn'}" style="grid-column:1/-1;text-align:left">${c>0?'Level up to '+S.st[id].lvl:'Level down to '+S.st[id].lvl}</span>`:''}</button>`}).join('');
   const seen=new Set(),miss=g.res.filter(x=>!x.ok&&!seen.has(x.q)&&seen.add(x.q));
-  $('rMiss').innerHTML=miss.length?'<h2>Misses to review</h2>'+miss.map(x=>`<div class="ms"><b class="num">${x.q}${x.lab&&!x.tol?' ('+x.lab+')':''} → ${x.tol?'exact ':''}${fm(x.a)}</b><span class="num">${x.s}</span></div>`).join(''):'';
+  $('rMiss').innerHTML=miss.length?'<h2>Misses to review</h2><p class="pe" style="color:var(--mut);font-size:14px;margin:0 0 8px">These return in your workout tomorrow, then after 3 and 7 days.</p>'+miss.map(x=>`<div class="ms"><b class="num">${esc(x.q)}${x.lab&&!x.tol?' ('+esc(x.lab)+')':''} → ${x.tol?'exact ':''}${fm(x.a)}</b><span class="num">${esc(x.s)}</span></div>`).join(''):'';
   $('rAgain').onclick=()=>start(g.mode,{tid:g.tid});
   show('res');
 }
@@ -536,18 +633,22 @@ $('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');i
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)key(b.dataset.k)});
 $('fb').addEventListener('click',e=>{if(e.target.id==='nx')key('n')});
 document.addEventListener('keydown',e=>{if(!G)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='.'||e.key===',')key('.');else if(e.key==='Backspace')key('b');else if(e.key==='Enter'||e.key===' '){e.preventDefault();key(G.wait?'n':'e')}else if(e.key==='Escape')$('quit').click()});
-$('quit').onclick=()=>{if(!G)return;if(G.res.length)finish();else{cancelAnimationFrame(raf);G=null;renderHome();show('home')}};
-$('hintB').onclick=()=>{if(!G)return;G.hint=!G.hint;$('hintB').setAttribute('aria-pressed',G.hint);if(!G.lock)$('fb').innerHTML=G.hint?`<p class="r">Trick: ${G.t.r}</p>`:''};
+$('quit').onclick=()=>{if(!G)return;if(G.mode!=='bench'&&G.res.length)finish();else{cancelAnimationFrame(raf);G=null;renderHome();show('home')}};
+$('hintB').onclick=()=>{if(!G||G.mode==='bench')return;G.hint=!G.hint;$('hintB').setAttribute('aria-pressed',G.hint);if(!G.lock)$('fb').innerHTML=G.hint?`<p class="r">Trick: ${G.t.r}</p>`:''};
 let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=performance.now();if(tmr)push()}else if(hid){if(G){const d=performance.now()-hid;G.t0+=d;if(G.end)G.end+=d}hid=0}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)});
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderHome();$('pTricks').scrollTop=0});
 $('bWork').onclick=()=>start('work');
 $('strict').onclick=()=>{S.strict=!S.strict;save();renderHome()};
 $('bSprint').onclick=()=>start('sprint');
-$('tod').onclick=e=>{tab('pTricks');openTrick(e.currentTarget.dataset.id)};
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];if(!S.cats.length)S.cats=[c];save();renderHome()});
+$('bBench').onclick=()=>start('bench');
+$('allT').onclick=()=>{S.all=!S.all;save();renderHome()};
+$('setL').addEventListener('click',e=>{const b=e.target.closest('.srow');if(b){tab('pTricks');openTrick(b.dataset.id)}});
+$('tPin').onclick=()=>{if(!cur)return;S.pin=S.pin.includes(cur.id)?S.pin.filter(x=>x!==cur.id):[cur.id,...S.pin];save();renderHome();openTrick(cur.id)};
+$('tMap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=S.tt[b.dataset.k],[x,y]=b.dataset.k.split('x');$('tMapI').textContent=v&&v[0]?`${x} × ${y}: ${(v[2]/1000).toFixed(1)} s average, ${v[1]} of ${v[0]} right.`:`${x} × ${y}: not seen yet.`});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c];if(!S.cats.length)S.cats=[c];save();renderHome()});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openTrick(b.dataset.id)});
-$('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;rec(cur.id).lvl=+b.dataset.lv;save();openTrick(cur.id)});
+$('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;rec(cur.id).lvl=+b.dataset.lv;save();renderHome();openTrick(cur.id)});
 $('tGo').onclick=()=>{if(cur)start('drill',{tid:cur.id})};
 $('rList').addEventListener('click',e=>{const b=e.target.closest('.rr');if(b){tab('pTricks');renderHome();openTrick(b.dataset.id)}});
 let rstT=0;$('rst').onclick=e=>{const b=e.currentTarget;if(!rstT){b.textContent='Tap again to erase all progress';rstT=setTimeout(()=>{rstT=0;b.textContent='Reset all progress'},4000);return}clearTimeout(rstT);rstT=0;b.textContent='Reset all progress';S=blank();S.rst=Date.now();save();renderHome()};
