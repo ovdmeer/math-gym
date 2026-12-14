@@ -1,0 +1,16 @@
+{
+ "name": "Mental math gym",
+ "short_name": "Math gym",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1f3b40",
+ "theme_color": "#1f3b40",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
